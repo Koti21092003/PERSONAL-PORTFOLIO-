@@ -20,11 +20,19 @@ describe("Error pages", () => {
     "renders a full-screen Home-styled page for %i",
     (code) => {
       renderCode(code);
-      expect(screen.getByText(String(code))).toBeInTheDocument();
+      expect(screen.getAllByText(String(code)).length).toBeGreaterThan(0);
+      expect(screen.getByText(/Hand-crafted code/i)).toBeInTheDocument();
+      expect(screen.getByText(`errors/${code}.ts`)).toBeInTheDocument();
       expect(screen.getByRole("link", { name: /Back to Home/i })).toHaveAttribute("href", "/");
       expect(screen.getByRole("link", { name: /Explore Projects/i })).toHaveAttribute("href", "/projects");
     }
   );
+
+  it("shows the hand-written handler behind a 404", () => {
+    renderCode(404);
+    expect(screen.getByText(/route missing from the manifest/)).toBeInTheDocument();
+    expect(screen.getByText('"off the grid"')).toBeInTheDocument();
+  });
 
   it("shows a server-specific label for 5xx errors", () => {
     renderCode(503);

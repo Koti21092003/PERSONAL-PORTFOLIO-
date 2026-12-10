@@ -1,5 +1,6 @@
+import type { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Github, Linkedin, Mail, Compass, Home, Code2, Cpu, ShieldCheck, ShieldAlert } from "lucide-react";
+import { ArrowRight, Github, Linkedin, Mail, Compass, Home, Code2, Cpu, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import LogicStream from "../components/LogicStream";
 import Magnetic from "../components/Magnetic";
@@ -59,6 +60,295 @@ const ERRORS: Record<number, ErrorInfo> = {
   511: { title: "Network Authentication Required", message: "You must authenticate with the network before accessing this page.", hint: "Sign in to your network or hotspot and retry." },
 };
 
+// A hand-written handler for every status code — the page shows the actual guard
+// that produces the response instead of a stock error template.
+const SNIPPETS: Record<number, string[]> = {
+  400: [
+    `// reject malformed payloads`,
+    `const parsed = schema.safeParse(body);`,
+    `if (!parsed.success) {`,
+    `  return res.status(400).send("bad request");`,
+    `}`,
+  ],
+  401: [
+    `// no valid session on this route`,
+    `if (!session?.user) {`,
+    `  return res.status(401).send("unauthorized");`,
+    `}`,
+  ],
+  402: [
+    `// premium sector requires payment`,
+    `if (!user.plan?.active) {`,
+    `  return res.status(402).send("payment required");`,
+    `}`,
+  ],
+  403: [
+    `// role gate on a protected sector`,
+    `if (user.role !== "owner") {`,
+    `  return res.status(403).send("forbidden");`,
+    `}`,
+  ],
+  404: [
+    `// route missing from the manifest`,
+    `const route = manifest[req.path];`,
+    `if (!route) {`,
+    `  return res.status(404).send("off the grid");`,
+    `}`,
+  ],
+  405: [
+    `// method guard on the endpoint`,
+    `if (req.method !== "GET") {`,
+    `  res.set("Allow", "GET");`,
+    `  return res.status(405).send("method not allowed");`,
+    `}`,
+  ],
+  406: [
+    `// client cannot accept our response`,
+    `if (!req.accepts("text/html")) {`,
+    `  return res.status(406).send("not acceptable");`,
+    `}`,
+  ],
+  407: [
+    `// proxy handshake missing`,
+    `res.set("Proxy-Authenticate",`,
+    `  'Basic realm="core"');`,
+    `return res.status(407).send("proxy auth required");`,
+  ],
+  408: [
+    `// client took too long to finish`,
+    `req.setTimeout(5000, () => {`,
+    `  res.status(408).send("request timeout");`,
+    `});`,
+  ],
+  409: [
+    `// stale write against current state`,
+    `if (doc.version !== body.version) {`,
+    `  return res.status(409).send("conflict");`,
+    `}`,
+  ],
+  410: [
+    `// endpoint retired, kept as a tombstone`,
+    `app.all("/legacy", (req, res) => {`,
+    `  res.status(410).send("permanently gone");`,
+    `});`,
+  ],
+  411: [
+    `// uploads must declare their size`,
+    `if (!req.headers["content-length"]) {`,
+    `  return res.status(411).send("length required");`,
+    `}`,
+  ],
+  412: [
+    `// entity tag no longer matches`,
+    `if (req.get("If-Match") !== etag) {`,
+    `  return res.status(412).send("precondition failed");`,
+    `}`,
+  ],
+  413: [
+    `// guard the upload ceiling`,
+    `if (bytes > MAX_UPLOAD) {`,
+    `  return res.status(413).send("content too large");`,
+    `}`,
+  ],
+  414: [
+    `// absurdly long URL`,
+    `if (req.originalUrl.length > 2048) {`,
+    `  return res.status(414).send("uri too long");`,
+    `}`,
+  ],
+  415: [
+    `// images only in this sector`,
+    `if (!req.is("image/*")) {`,
+    `  return res.status(415).send("unsupported media type");`,
+    `}`,
+  ],
+  416: [
+    `// byte range outside the file`,
+    `if (range.start >= fileSize) {`,
+    `  return res.status(416).send("range not satisfiable");`,
+    `}`,
+  ],
+  417: [
+    `// expectation we cannot meet`,
+    `if (req.get("Expect") === "100-continue") {`,
+    `  return res.status(417).send("expectation failed");`,
+    `}`,
+  ],
+  418: [
+    `// RFC 2324, taken very seriously`,
+    `if (req.get("X-Brew") === "coffee") {`,
+    `  return res.status(418).send("i'm a teapot");`,
+    `}`,
+  ],
+  421: [
+    `// connection reused for the wrong host`,
+    `if (req.hostname !== expectedHost) {`,
+    `  return res.status(421).send("misdirected request");`,
+    `}`,
+  ],
+  422: [
+    `// valid JSON, invalid meaning`,
+    `const parsed = schema.safeParse(body);`,
+    `if (!parsed.success) {`,
+    `  return res.status(422).json(parsed.error);`,
+    `}`,
+  ],
+  423: [
+    `// locked by another editor`,
+    `if (doc.lockedBy) {`,
+    `  return res.status(423).send("locked");`,
+    `}`,
+  ],
+  424: [
+    `// an earlier dependency failed`,
+    `if (deps.some((dep) => !dep.ok)) {`,
+    `  return res.status(424).send("failed dependency");`,
+    `}`,
+  ],
+  425: [
+    `// replay window is not open yet`,
+    `if (Date.now() < replayAfter) {`,
+    `  return res.status(425).send("too early");`,
+    `}`,
+  ],
+  426: [
+    `// protocol upgrade required`,
+    `if (req.httpVersion !== "2.0") {`,
+    `  res.set("Upgrade", "HTTP/2");`,
+    `  return res.status(426).send("upgrade required");`,
+    `}`,
+  ],
+  428: [
+    `// writes must be conditional`,
+    `if (!req.get("If-Match")) {`,
+    `  return res.status(428).send("precondition required");`,
+    `}`,
+  ],
+  429: [
+    `// slow down, visitor`,
+    `const hits = await limiter.get(ip);`,
+    `if (hits > LIMIT) {`,
+    `  return res.status(429).send("too many requests");`,
+    `}`,
+  ],
+  431: [
+    `// oversized header block`,
+    `if (headerBytes(req) > 8192) {`,
+    `  return res.status(431).send("headers too large");`,
+    `}`,
+  ],
+  451: [
+    `// removed for legal reasons`,
+    `if (article.region === "restricted") {`,
+    `  return res.status(451)`,
+    `    .send("unavailable for legal reasons");`,
+    `}`,
+  ],
+  500: [
+    `// last line of defense`,
+    `app.use((err, req, res, next) => {`,
+    `  console.error(err);`,
+    `  res.status(500).send("internal server error");`,
+    `});`,
+  ],
+  501: [
+    `// capability not wired up yet`,
+    `if (!handlers[req.method]) {`,
+    `  return res.status(501).send("not implemented");`,
+    `}`,
+  ],
+  502: [
+    `// upstream returned something odd`,
+    `if (!upstream.ok) {`,
+    `  return res.status(502).send("bad gateway");`,
+    `}`,
+  ],
+  503: [
+    `// draining before the next deploy`,
+    `if (server.draining) {`,
+    `  res.set("Retry-After", "120");`,
+    `  return res.status(503).send("service unavailable");`,
+    `}`,
+  ],
+  504: [
+    `// upstream missed the deadline`,
+    `if (upstream.timedOut) {`,
+    `  return res.status(504).send("gateway timeout");`,
+    `}`,
+  ],
+  505: [
+    `// ancient HTTP version`,
+    `if (req.httpVersionMajor < 1) {`,
+    `  return res.status(505)`,
+    `    .send("http version not supported");`,
+    `}`,
+  ],
+  506: [
+    `// negotiation found a loop`,
+    `if (negotiation.loop) {`,
+    `  return res.status(506).send("variant also negotiates");`,
+    `}`,
+  ],
+  507: [
+    `// out of storage mid-write`,
+    `if (disk.free < payload.size) {`,
+    `  return res.status(507).send("insufficient storage");`,
+    `}`,
+  ],
+  508: [
+    `// redirects chasing their own tail`,
+    `if (hops > MAX_HOPS) {`,
+    `  return res.status(508).send("loop detected");`,
+    `}`,
+  ],
+  510: [
+    `// extension required, none offered`,
+    `if (!req.get("A-IM")) {`,
+    `  return res.status(510).send("not extended");`,
+    `}`,
+  ],
+  511: [
+    `// captive portal needs a login`,
+    `if (!network.authenticated) {`,
+    `  return res.status(511).send("network auth required");`,
+    `}`,
+  ],
+};
+
+// Tiny tokenizer: comments, strings, keywords and status numbers get colour.
+const highlightCode = (line: string): ReactNode[] => {
+  const tokenPattern =
+    /(\/\/.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(const|let|if|else|return|await|async|throw|new|function|export|from|true|false|null)\b|\b(\d{3})\b/g;
+  const parts: ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = tokenPattern.exec(line)) !== null) {
+    if (match.index > lastIndex) parts.push(line.slice(lastIndex, match.index));
+    const [token, comment, text, keyword] = match;
+    parts.push(
+      <span
+        key={`${match.index}-${token}`}
+        className={
+          comment
+            ? "text-zinc-600 italic"
+            : text
+              ? "text-emerald-400"
+              : keyword
+                ? "text-indigo-400"
+                : "text-amber-300"
+        }
+      >
+        {token}
+      </span>
+    );
+    lastIndex = match.index + token.length;
+  }
+
+  if (lastIndex < line.length) parts.push(line.slice(lastIndex));
+  return parts;
+};
+
 interface ErrorPageProps {
   code: number;
 }
@@ -66,6 +356,7 @@ interface ErrorPageProps {
 const ErrorPage: React.FC<ErrorPageProps> = ({ code }) => {
   const info = ERRORS[code] || ERRORS[404];
   const isServerError = code >= 500;
+  const snippet = SNIPPETS[code] ?? SNIPPETS[404];
 
   const quickLinks = [
     { name: "About", path: "/about" },
@@ -177,48 +468,72 @@ const ErrorPage: React.FC<ErrorPageProps> = ({ code }) => {
             </div>
           </motion.div>
 
-          {/* Right: Glass visual card, same frame as Home profile card */}
+          {/* Right: hand-crafted code editor for this status */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.2, ease: "easeOut" }}
-            className="flex justify-center relative order-first lg:order-last"
+            transition={{ duration: 1, ease: "easeOut" }}
+            className="relative order-first lg:order-last w-full max-w-[560px] mx-auto"
           >
             <div className="absolute inset-0 bg-indigo-600/20 blur-[120px] rounded-full scale-110 -z-10 animate-pulse" />
-            <div className="relative z-10 w-full max-w-[320px] sm:w-[420px] aspect-[4/5] group">
-              <div className="relative z-10 w-full h-full glass-premium rounded-[3.5rem] p-4 shadow-2xl overflow-hidden border-white/20 flex flex-col">
-                <div className="w-full h-full rounded-[2.2rem] bg-[#050508] relative overflow-hidden flex flex-col items-center justify-center gap-6 p-8">
-                  <div className="w-24 h-24 rounded-3xl bg-indigo-600/10 border border-indigo-500/30 flex items-center justify-center">
-                    {isServerError ? <ShieldAlert className="text-indigo-400" size={44} /> : <Compass className="text-indigo-400" size={44} />}
+            <div className="relative z-10 glass-premium rounded-[2.5rem] p-2.5 shadow-2xl border-white/20">
+              <div className="rounded-[1.9rem] bg-[#050508] border border-white/5 overflow-hidden">
+                {/* Window chrome */}
+                <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-white/5 bg-white/[0.02]">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-500/70 shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500/70 shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/70 shrink-0" />
+                    <span className="ml-2.5 text-[9px] font-mono text-zinc-600 tracking-wider truncate">
+                      errors/{code}.ts
+                    </span>
                   </div>
-                  <div className="text-center">
-                    <div className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.3em] mb-2">
-                      {isServerError ? "Server Fault" : "Navigation Error"}
-                    </div>
-                    <div className="text-2xl font-black text-white font-display uppercase tracking-tight">{info.title}</div>
-                  </div>
-                  <div className="w-full space-y-2 mt-2">
-                    {[`Status: ${code} received`, `Type: ${isServerError ? "server" : "client"} error`, "Fallback: /home ready"].map((line, i) => (
-                      <motion.div
-                        key={line}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.4 + i * 0.2 }}
-                        className="flex items-center gap-2 text-[9px] font-mono text-zinc-600 uppercase tracking-widest"
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500/60" /> {line}
-                      </motion.div>
-                    ))}
+                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[8px] font-black uppercase tracking-[0.18em] text-emerald-400 shrink-0">
+                    <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" />
+                    Hand-crafted code
+                  </span>
+                </div>
+
+                {/* Code */}
+                <div className="px-4 sm:px-5 py-5 font-mono text-[9.5px] sm:text-[11px] leading-[1.9] overflow-x-auto">
+                  {snippet.map((line, index) => (
+                    <motion.div
+                      key={`${code}-${index}`}
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.5 + index * 0.12 }}
+                      className="flex gap-4 whitespace-pre"
+                    >
+                      <span className="w-4 shrink-0 text-right text-zinc-700 select-none">{index + 1}</span>
+                      <span className="text-zinc-300">{highlightCode(line)}</span>
+                    </motion.div>
+                  ))}
+                </div>
+
+                {/* Status bar */}
+                <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-t border-white/5 bg-white/[0.02]">
+                  <div className="flex items-center gap-2 min-w-0 text-[9px] font-mono">
+                    <span className={`shrink-0 ${isServerError ? "text-rose-400" : "text-indigo-400"}`}>
+                      ● HTTP {code}
+                    </span>
+                    <span className="hidden sm:inline text-zinc-700">|</span>
+                    <span className="hidden sm:inline text-zinc-600 truncate">
+                      hand-written · no templates
+                    </span>
                   </div>
                   <Link
                     to="/"
-                    className="mt-2 flex items-center gap-2 text-[10px] font-black text-white uppercase tracking-[0.2em] bg-indigo-600/20 border border-indigo-500/30 px-6 py-3 rounded-2xl hover:bg-indigo-600 transition-all"
+                    className="shrink-0 flex items-center gap-1.5 text-[9px] font-black text-white uppercase tracking-[0.2em] hover:text-indigo-400 transition-colors"
                   >
-                    Reboot <ArrowRight size={14} />
+                    Reboot <ArrowRight size={12} />
                   </Link>
                 </div>
               </div>
             </div>
+
+            <p className="mt-4 text-center text-[9px] font-mono uppercase tracking-[0.3em] text-zinc-600">
+              Every status handled by hand · zero stock pages
+            </p>
           </motion.div>
         </div>
       </div>
