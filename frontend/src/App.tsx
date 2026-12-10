@@ -19,11 +19,17 @@ const Resume = React.lazy(() => import("./pages/Resume"));
 const Admin = React.lazy(() => import("./pages/Admin"));
 const Certificates = React.lazy(() => import("./pages/Certificates"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
+const ErrorPage = React.lazy(() => import("./pages/ErrorPage"));
 const CommandPalette = React.lazy(() => import("./components/CommandPalette"));
 const PortfolioChat = React.lazy(() => import("./components/PortfolioChat"));
 
 function AnimatedRoutes() {
   const location = useLocation();
+  const errorCodes = [
+    400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417,
+    418, 421, 422, 423, 424, 425, 426, 428, 429, 431, 451, 500, 501, 502, 503, 504, 505, 506,
+    507, 508, 510, 511,
+  ];
   return (
     <React.Suspense fallback={<div className="h-screen bg-black flex items-center justify-center"><UiverseLoader label="Loading..." /></div>}>
       <AnimatePresence mode="wait">
@@ -37,6 +43,9 @@ function AnimatedRoutes() {
           <Route path="/resume" element={<Resume />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/certificates" element={<Certificates />} />
+          {errorCodes.map((code) => (
+            <Route key={code} path={`/${code}`} element={<ErrorPage code={code} />} />
+          ))}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </AnimatePresence>
