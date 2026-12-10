@@ -1,173 +1,174 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { AlertTriangle, RefreshCcw, ShieldAlert, Cpu, Terminal } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, Github, Linkedin, Mail, Compass, Home, Code2, Cpu, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import LogicStream from "../components/LogicStream";
+import Magnetic from "../components/Magnetic";
 
 const NotFound = () => {
-  const [glitch, setGlitch] = useState(false);
-  const [logs, setLogs] = useState<string[]>([]);
-  const [progress, setProgress] = useState(0);
-
-  const errorMessages = [
-    "ERROR: SEGMENTATION_FAULT",
-    "WARNING: CORE_DUMP_DETECTED",
-    "CRITICAL: MEMORY_LEAK_AT_0x0040404",
-    "SECURITY_BREACH: UNKNOWN_PATH_ACCESS",
-    "SYS_FAIL: KERNEL_PANIC",
-    "RECOVERY_MODE: ACTIVE",
-    "SCANNING_FOR_CORRUPTED_SECTORS...",
-    "ATTEMPTING_TO_RECOVER_UI_CONTEXT...",
-    "FATAL_ERROR: RESOURCE_NOT_FOUND",
+  const quickLinks = [
+    { name: "About", path: "/about" },
+    { name: "Skills", path: "/skills" },
+    { name: "Projects", path: "/projects" },
+    { name: "Contact", path: "/contact" },
   ];
 
-  useEffect(() => {
-    // Adding logs one by one
-    let i = 0;
-    const interval = setInterval(() => {
-      if (i < errorMessages.length) {
-        setLogs(prev => [...prev.slice(-8), errorMessages[i]]);
-        i++;
-      }
-    }, 800);
-
-    // Random glitch effect
-    const glitchInterval = setInterval(() => {
-      setGlitch(true);
-      setTimeout(() => setGlitch(false), 100);
-    }, 3000);
-
-    // Progress bar
-    const progressInterval = setInterval(() => {
-      setProgress(prev => (prev < 100 ? prev + Math.random() * 5 : 100));
-    }, 200);
-
-    return () => {
-      clearInterval(interval);
-      clearInterval(glitchInterval);
-      clearInterval(progressInterval);
-    };
-  }, []);
-
   return (
-    <div className="fixed inset-0 z-[200] bg-black flex flex-col items-center justify-center p-6 overflow-hidden font-mono">
-      {/* Background Noise/Grid */}
-      <div className="absolute inset-0 opacity-10 pointer-events-none bg-grid" />
-      <div className="absolute inset-0 opacity-20 pointer-events-none bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
-      
-      {/* Screen Glitch Overlay */}
-      {glitch && (
-        <div className="absolute inset-0 z-50 mix-blend-difference bg-red-500/20 pointer-events-none" />
-      )}
+    <div className="min-h-screen pt-28 lg:pt-24 pb-12 flex items-center bg-black relative overflow-hidden">
+      <LogicStream />
 
-      {/* Main UI Container */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="max-w-4xl w-full border-2 border-red-600/50 bg-red-950/10 backdrop-blur-xl rounded-sm p-8 relative"
-      >
-        {/* Top Diagnostic Bar */}
-        <div className="absolute top-0 left-0 right-0 h-8 bg-red-600 flex items-center justify-between px-4 text-black text-[10px] font-black uppercase">
-          <div className="flex items-center gap-2">
-            <AlertTriangle size={14} />
-            CRITICAL SYSTEM FAILURE
-          </div>
-          <div>ERROR_CODE: 404_NOT_FOUND</div>
+      {/* HUD data streams — same as Home */}
+      <div className="absolute inset-0 z-0 pointer-events-none opacity-20 overflow-hidden">
+        <div className="hud-line" style={{ left: "10%", animationDuration: "15s" }} />
+        <div className="hud-line" style={{ left: "50%", animationDuration: "8s" }} />
+        <div className="hud-line" style={{ left: "90%", animationDuration: "20s" }} />
+      </div>
+
+      {/* Ambient indigo / purple orbs */}
+      <div className="absolute top-[10%] left-[5%] w-[40%] h-[40%] bg-indigo-500/10 blur-[180px] rounded-full -z-10 animate-pulse" />
+      <div className="absolute bottom-[20%] right-[0%] w-[30%] h-[30%] bg-purple-500/10 blur-[180px] rounded-full -z-10" />
+      <div className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-indigo-950/20 via-transparent to-transparent" />
+
+      {/* Side HUD indicators */}
+      <div className="absolute left-10 top-1/2 -translate-y-1/2 flex flex-col gap-12 hidden xl:flex opacity-30 pointer-events-none">
+        <div className="flex flex-col gap-2">
+          <Code2 size={16} className="text-indigo-400" />
+          <div className="h-20 w-px bg-gradient-to-b from-indigo-500/50 to-transparent" />
         </div>
-
-        {/* Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-8">
-          
-          {/* Left: Graphic Indicator */}
-          <div className="flex flex-col items-center justify-center space-y-8">
-            <motion.div
-              animate={{
-                rotate: [0, 90, 180, 270, 360],
-                scale: [1, 1.1, 1],
-              }}
-              transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-              className="relative w-48 h-48 flex items-center justify-center"
-            >
-              <div className="absolute inset-0 border-4 border-dashed border-red-600 rounded-full opacity-20" />
-              <ShieldAlert size={80} className="text-red-500 animate-pulse" />
-              
-              {/* Radar Sweeper */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-red-600/40 via-transparent to-transparent rounded-full animate-spin-slow" />
-            </motion.div>
-
-            <div className="w-full space-y-2">
-              <div className="flex justify-between text-[10px] text-red-500 font-bold uppercase tracking-widest">
-                <span>Memory Integrity Scan</span>
-                <span>{Math.floor(progress)}%</span>
-              </div>
-              <div className="h-2 w-full bg-red-950 rounded-full overflow-hidden border border-red-600/30">
-                <motion.div 
-                  initial={{ width: 0 }}
-                  animate={{ width: `${progress}%` }}
-                  className="h-full bg-red-600"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Terminal Logs */}
-          <div className="bg-black/50 border border-red-600/20 p-6 rounded-lg min-h-[300px] flex flex-col">
-            <div className="flex items-center gap-2 mb-4 border-b border-red-600/20 pb-2">
-              <Terminal size={14} className="text-red-500" />
-              <span className="text-xs font-bold text-red-500 uppercase tracking-tighter">Diagnostic Output</span>
-            </div>
-            
-            <div className="flex-1 space-y-1 overflow-hidden">
-              <AnimatePresence>
-                {logs.map((log, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="text-[11px] text-red-400 flex items-start gap-2"
-                  >
-                    <span className="opacity-40">[{new Date().toLocaleTimeString()}]</span>
-                    <span className="font-bold">{log}</span>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-
-            {/* Scanning Line Animation */}
-            <motion.div
-              animate={{ y: [0, 250, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-              className="absolute left-0 right-0 h-px bg-red-500/30 shadow-[0_0_15px_red] pointer-events-none"
-            />
-          </div>
+        <div className="flex flex-col gap-2">
+          <Cpu size={16} className="text-purple-400" />
+          <div className="h-20 w-px bg-gradient-to-b from-purple-500/50 to-transparent" />
         </div>
+        <div className="flex flex-col gap-2">
+          <ShieldCheck size={16} className="text-emerald-400" />
+        </div>
+      </div>
 
-        {/* Footer Actions */}
-        <div className="mt-12 flex flex-col md:flex-row items-center justify-between gap-6 pt-8 border-t border-red-600/20">
-          <div className="text-red-500/50 text-[10px] uppercase leading-relaxed max-w-sm">
-            THE REQUESTED RESOURCE HAS BEEN MOVED, DELETED, OR NEVER EXISTED WITHIN THIS SECTOR. 
-            CONTINUED ACCESS ATTEMPTS MAY RESULT IN SESSION TERMINATION.
-          </div>
-          
-          <Link
-            to="/"
-            className="group flex items-center gap-4 bg-red-600 hover:bg-white text-black transition-all duration-300 px-8 py-4 rounded-sm font-black uppercase text-xs tracking-widest shadow-[0_0_30px_rgba(220,38,38,0.4)]"
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full relative z-10 py-10 lg:py-0">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          {/* Left: Message */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+            className="text-center lg:text-left"
           >
-            <RefreshCcw size={16} className="group-hover:rotate-180 transition-transform duration-500" />
-            Initialize Reboot
-          </Link>
-        </div>
+            <div className="inline-block glass-premium px-6 py-2 rounded-full mb-8 text-[11px] font-bold uppercase tracking-widest text-indigo-400">
+              404 · Signal Lost
+            </div>
 
-        {/* HUD Elements Overlay */}
-        <div className="absolute -left-10 top-1/2 -translate-y-1/2 flex flex-col gap-4 opacity-30 select-none">
-          {["AX-1", "AX-2", "AX-3"].map(t => (
-            <div key={t} className="text-[8px] text-red-500 rotate-90">{t}</div>
+            <h1 className="text-[7rem] sm:text-[10rem] font-black leading-none tracking-tighter font-display">
+              <span className="text-gradient">404</span>
+            </h1>
+
+            <h2 className="text-3xl sm:text-5xl font-bold text-white mt-4 tracking-tight">
+              This page went <span className="text-indigo-500">off the grid</span>
+            </h2>
+
+            <p className="text-zinc-500 max-w-xl mx-auto lg:mx-0 text-base sm:text-lg leading-relaxed font-medium mt-6">
+              The route you requested doesn&apos;t exist in this digital universe. Let&apos;s get you back to familiar territory.
+            </p>
+
+            {/* CTA buttons — same treatment as Home */}
+            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-5">
+              <Link
+                to="/"
+                className="w-full sm:w-auto px-10 py-5 rounded-2xl bg-white text-black font-black uppercase tracking-widest text-[10px] flex items-center justify-center hover:bg-indigo-600 hover:text-white transition-all active:scale-95 shadow-2xl"
+              >
+                <Home size={14} className="mr-2" /> Back to Home
+              </Link>
+              <Link
+                to="/projects"
+                className="w-full sm:w-auto px-10 py-5 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 text-indigo-400 font-black uppercase tracking-widest text-[10px] flex items-center justify-center hover:bg-indigo-600 hover:text-white transition-all active:scale-95"
+              >
+                <Compass size={14} className="mr-2" /> Explore Projects
+              </Link>
+            </div>
+
+            {/* Quick links */}
+            <div className="mt-10 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+              {quickLinks.map((link) => (
+                <Link
+                  key={link.name}
+                  to={link.path}
+                  className="px-4 py-2 rounded-xl glass text-[10px] font-black text-zinc-500 uppercase tracking-widest hover:text-white hover:border-indigo-500/30 transition-all"
+                >
+                  {link.name}
+                </Link>
+              ))}
+            </div>
+
+            {/* Social proof row — matches Home */}
+            <div className="flex items-center justify-center lg:justify-start gap-5 mt-10">
+              {[
+                { icon: <Github size={22} />, link: "https://github.com/Koti21092003" },
+                { icon: <Linkedin size={22} />, link: "https://www.linkedin.com/in/botchu-koteswara-rao-067a54302/" },
+                { icon: <Mail size={22} />, link: "mailto:koteswararaobotchu007@gmail.com" },
+              ].map((s, i) => (
+                <Magnetic key={i} strength={0.3}>
+                  <a href={s.link} target="_blank" rel="noopener noreferrer" className="text-zinc-500 hover:text-white transition-all transform hover:-translate-y-1 block">
+                    {s.icon}
+                  </a>
+                </Magnetic>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Right: Glass visual card, same frame as Home profile card */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.2, ease: "easeOut" }}
+            className="flex justify-center relative order-first lg:order-last"
+          >
+            <div className="absolute inset-0 bg-indigo-600/20 blur-[120px] rounded-full scale-110 -z-10 animate-pulse" />
+            <div className="relative z-10 w-full max-w-[320px] sm:w-[420px] aspect-[4/5] group">
+              <div className="relative z-10 w-full h-full glass-premium rounded-[3.5rem] p-4 shadow-2xl overflow-hidden border-white/20 flex flex-col">
+                <div className="w-full h-full rounded-[2.2rem] bg-[#050508] relative overflow-hidden flex flex-col items-center justify-center gap-6 p-8">
+                  <div className="w-24 h-24 rounded-3xl bg-indigo-600/10 border border-indigo-500/30 flex items-center justify-center">
+                    <Compass className="text-indigo-400" size={44} />
+                  </div>
+                  <div className="text-center">
+                    <div className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.3em] mb-2">Navigation Error</div>
+                    <div className="text-2xl font-black text-white font-display uppercase tracking-tight">Route not found</div>
+                  </div>
+                  <div className="w-full space-y-2 mt-2">
+                    {["Resolving path... failed", "Searching sectors... empty", "Fallback: /home ready"].map((line, i) => (
+                      <motion.div
+                        key={line}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.4 + i * 0.2 }}
+                        className="flex items-center gap-2 text-[9px] font-mono text-zinc-600 uppercase tracking-widest"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500/60" /> {line}
+                      </motion.div>
+                    ))}
+                  </div>
+                  <Link
+                    to="/"
+                    className="mt-2 flex items-center gap-2 text-[10px] font-black text-white uppercase tracking-[0.2em] bg-indigo-600/20 border border-indigo-500/30 px-6 py-3 rounded-2xl hover:bg-indigo-600 transition-all"
+                  >
+                    Reboot <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Home-style marquee */}
+      <div className="absolute bottom-0 left-0 right-0 overflow-hidden pointer-events-none opacity-50">
+        <motion.div
+          animate={{ x: [0, -1000] }}
+          transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
+          className="flex whitespace-nowrap gap-24 text-[10px] font-bold text-white/5 uppercase tracking-[0.5em]"
+        >
+          {Array(10).fill("NAVIGATION . RECOVERY . BACK TO HOME . EXPLORE PROJECTS . 404 . SIGNAL LOST").map((t, i) => (
+            <span key={i}>{t}</span>
           ))}
-        </div>
-      </motion.div>
-
-      {/* Extreme Borders */}
-      <div className="fixed top-2 bottom-2 left-2 w-0.5 bg-red-600/20 shadow-[0_0_10px_red]" />
-      <div className="fixed top-2 bottom-2 right-2 w-0.5 bg-red-600/20 shadow-[0_0_10px_red]" />
+        </motion.div>
+      </div>
     </div>
   );
 };

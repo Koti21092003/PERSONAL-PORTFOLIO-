@@ -40,7 +40,7 @@ const Footer = () => {
   }, []);
 
   return (
-    <footer className="bg-black py-20 relative overflow-hidden bg-grid border-t border-white/5 print:hidden">
+    <footer className="bg-black bg-gradient-to-b from-indigo-950/10 via-black to-black py-20 relative overflow-hidden bg-grid border-t border-indigo-500/10 print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         <div className="flex flex-col md:flex-row justify-between items-start gap-12 sm:gap-20 mb-20">
           
@@ -137,8 +137,10 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* Decorative Blur */}
-      <div className="absolute top-[10%] left-[-10%] w-[300px] h-[300px] bg-indigo-600/5 blur-[100px] rounded-full" />
+      {/* Decorative Blur — Home-style indigo + purple orbs */}
+      <div className="absolute top-[10%] left-[-10%] w-[300px] h-[300px] bg-indigo-600/10 blur-[100px] rounded-full" />
+      <div className="absolute bottom-[-15%] right-[-10%] w-[350px] h-[350px] bg-purple-600/10 blur-[120px] rounded-full" />
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent" />
     </footer>
   );
 };
