@@ -67,7 +67,10 @@ const Navbar = () => {
               <span className="text-xl font-black text-white uppercase tracking-tighter font-display leading-none">
                 Portfolio<span className="text-indigo-500">.</span>
               </span>
-              <span className="text-[8px] font-mono text-zinc-600 uppercase tracking-widest mt-1 hidden sm:block">v2.1.0-PREMIUM</span>
+              <span className="text-[8px] font-mono text-zinc-600 uppercase tracking-widest mt-1 flex items-center gap-1.5">
+                <span className="w-1 h-1 rounded-full bg-emerald-500/80" />
+                Hand-Crafted · No AI
+              </span>
             </div>
           </Link>
 

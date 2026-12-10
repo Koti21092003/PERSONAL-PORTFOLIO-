@@ -262,7 +262,7 @@ const Home = () => {
           transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
           className="flex whitespace-nowrap gap-24 text-[10px] font-bold text-white/5 uppercase tracking-[0.5em]"
         >
-          {Array(10).fill("DESIGN . DEVELOPMENT . ARCHITECTURE . PROBLEM SOLVING . CREATIVITY . INNOVATION").map((t, i) => (
+          {Array(10).fill("HAND-CRAFTED CODE . DESIGN . DEVELOPMENT . ARCHITECTURE . PROBLEM SOLVING . CREATIVITY . INNOVATION").map((t, i) => (
             <span key={i}>{t}</span>
           ))}
         </motion.div>

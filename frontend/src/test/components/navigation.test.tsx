@@ -16,6 +16,7 @@ describe("Navigation components", () => {
   it("Navbar renders brand, nav links and accessible buttons", () => {
     withRouter(<Navbar />);
     expect(screen.getByText(/Portfolio/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Hand-Crafted/i).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: "Enable UI sound" }).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Toggle menu" })).toBeInTheDocument();
 
@@ -46,6 +47,12 @@ describe("Navigation components", () => {
     expect(screen.getByText("Navigation")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Resume" })).toHaveAttribute("href", "/resume");
     expect(screen.getByText(/Gateway/)).toBeInTheDocument();
+  });
+
+  it("Footer carries the site-wide hand-crafted signature", () => {
+    withRouter(<Footer />);
+    expect(screen.getByText(/Written line by line/i)).toBeInTheDocument();
+    expect(screen.getByText(/No AI was used to build this website/i)).toBeInTheDocument();
   });
 
   it("ScrollToTop scrolls the window on mount", () => {
