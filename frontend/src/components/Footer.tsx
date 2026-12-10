@@ -79,7 +79,6 @@ const Footer = () => {
                    { name: "Skills", path: "/skills" },
                    { name: "Projects", path: "/projects" },
                    { name: "Resume", path: "/resume" },
-                   { name: "AI Chat", path: "/chat" },
                    { name: "Contact", path: "/contact" },
                  ].map(item => (
                    <Link key={item.name} to={item.path} className="text-xs font-bold text-zinc-500 hover:text-indigo-400 transition-colors uppercase tracking-widest">{item.name}</Link>
