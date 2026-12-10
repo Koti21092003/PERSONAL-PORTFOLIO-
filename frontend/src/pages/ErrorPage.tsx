@@ -488,9 +488,8 @@ const ErrorPage: React.FC<ErrorPageProps> = ({ code }) => {
                       errors/{code}.ts
                     </span>
                   </div>
-                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[8px] font-black uppercase tracking-[0.18em] text-emerald-400 shrink-0">
-                    <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" />
-                    Hand-crafted code
+                  <span className="text-[8px] font-mono uppercase tracking-[0.18em] text-zinc-600 shrink-0">
+                    No AI used
                   </span>
                 </div>
 
@@ -518,7 +517,7 @@ const ErrorPage: React.FC<ErrorPageProps> = ({ code }) => {
                     </span>
                     <span className="hidden sm:inline text-zinc-700">|</span>
                     <span className="hidden sm:inline text-zinc-600 truncate">
-                      hand-written · no templates
+                      hand-written · no AI
                     </span>
                   </div>
                   <Link
@@ -532,7 +531,7 @@ const ErrorPage: React.FC<ErrorPageProps> = ({ code }) => {
             </div>
 
             <p className="mt-4 text-center text-[9px] font-mono uppercase tracking-[0.3em] text-zinc-600">
-              Every status handled by hand · zero stock pages
+              Every status handled by hand · no AI used
             </p>
           </motion.div>
         </div>

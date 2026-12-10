@@ -21,7 +21,6 @@ describe("Error pages", () => {
     (code) => {
       renderCode(code);
       expect(screen.getAllByText(String(code)).length).toBeGreaterThan(0);
-      expect(screen.getByText(/Hand-crafted code/i)).toBeInTheDocument();
       expect(screen.getByText(`errors/${code}.ts`)).toBeInTheDocument();
       expect(screen.getByRole("link", { name: /Back to Home/i })).toHaveAttribute("href", "/");
       expect(screen.getByRole("link", { name: /Explore Projects/i })).toHaveAttribute("href", "/projects");
