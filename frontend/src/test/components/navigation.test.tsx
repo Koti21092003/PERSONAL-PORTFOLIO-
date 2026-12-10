@@ -49,12 +49,6 @@ describe("Navigation components", () => {
     expect(screen.getByText(/Gateway/)).toBeInTheDocument();
   });
 
-  it("Footer carries the site-wide hand-crafted signature", () => {
-    withRouter(<Footer />);
-    expect(screen.getByText(/Written line by line/i)).toBeInTheDocument();
-    expect(screen.getByText(/No AI was used to build this website/i)).toBeInTheDocument();
-  });
-
   it("ScrollToTop scrolls the window on mount", () => {
     withRouter(<ScrollToTop />);
     expect(window.scrollTo).toHaveBeenCalled();

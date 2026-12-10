@@ -42,23 +42,6 @@ const Footer = () => {
   return (
     <footer className="bg-black bg-gradient-to-b from-indigo-950/10 via-black to-black py-20 relative overflow-hidden bg-grid border-t border-indigo-500/10 print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-        {/* Site-wide hand-crafted signature */}
-        <div className="mb-16 pb-10 border-b border-white/5">
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-400">
-              Hand-Crafted
-            </p>
-          </div>
-          <h3 className="mt-2 text-2xl sm:text-3xl font-black uppercase tracking-tight text-white font-display">
-            Written line by line<span className="text-indigo-500">.</span>
-          </h3>
-          <p className="mt-3 max-w-2xl text-sm font-medium leading-relaxed text-zinc-500">
-            No templates. No page builders. No AI was used to build this website — every page,
-            component and interaction is designed and coded by hand.
-          </p>
-        </div>
-
         <div className="flex flex-col md:flex-row justify-between items-start gap-12 sm:gap-20 mb-20">
           
           {/* Brand Visual */}
