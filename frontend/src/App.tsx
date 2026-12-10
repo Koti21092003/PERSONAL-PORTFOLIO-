@@ -48,21 +48,20 @@ function App() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [brand, setBrand] = useState({ name: "Koteswara Rao", photo: "/favicon.png" });
   const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const { playClick, vibrate } = useHUDSound();
+  const { playClick } = useHUDSound();
 
-  // Global HUD feedback: any button/link click gives sound and a short haptic tap (mobile).
+  // Global HUD audio: any button/link click gives subtle feedback (mobile included).
   // Component-level playClick calls are de-duplicated inside useHUDSound.
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       if (target?.closest('button, a, [role="button"], input[type="submit"]')) {
         playClick();
-        vibrate();
       }
     };
     document.addEventListener("click", handleClick, true);
     return () => document.removeEventListener("click", handleClick, true);
-  }, [playClick, vibrate]);
+  }, [playClick]);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);

@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Terminal, Volume2, VolumeX, Vibrate } from "lucide-react";
+import { Menu, X, Terminal, Volume2, VolumeX } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useHUDSound } from "../hooks/useHUDSound";
 import { db } from "../firebase";
@@ -10,13 +10,6 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
-  const [vibrationEnabled, setVibrationEnabled] = useState(() => {
-    try {
-      return localStorage.getItem("portfolio_hud_vibration") !== "false" && typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
-    } catch {
-      return false;
-    }
-  });
   const location = useLocation();
   const { playClick, playHover } = useHUDSound();
 
@@ -53,13 +46,6 @@ const Navbar = () => {
     setSoundEnabled(newVal);
     localStorage.setItem("portfolio_sound_enabled", String(newVal));
     if (newVal) playClick();
-  };
-
-  const toggleVibration = () => {
-    const newVal = !vibrationEnabled;
-    setVibrationEnabled(newVal);
-    localStorage.setItem("portfolio_hud_vibration", String(newVal));
-    if (newVal && typeof navigator.vibrate === "function") navigator.vibrate(20);
   };
 
   return (
@@ -123,7 +109,7 @@ const Navbar = () => {
             <div className="w-px h-6 bg-zinc-800 mx-4" />
           </div>
 
-          {/* Mobile Toggle + HUD Feedback */}
+          {/* Mobile Toggle + HUD Audio */}
           <div className="md:hidden flex items-center gap-2">
             <button
               onClick={toggleSound}
@@ -132,14 +118,6 @@ const Navbar = () => {
               title={soundEnabled ? "Disable UI Feedback Audio" : "Enable UI Feedback Audio"}
             >
               {soundEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
-            </button>
-            <button
-              onClick={toggleVibration}
-              className={`glass p-3 rounded-xl transition-colors ${vibrationEnabled ? "text-emerald-400" : "text-white/60"}`}
-              aria-label={vibrationEnabled ? "Disable HUD vibration" : "Enable HUD vibration"}
-              title={vibrationEnabled ? "Disable HUD vibration" : "Enable HUD vibration"}
-            >
-              <Vibrate size={20} />
             </button>
             <button
               className="glass p-3 rounded-xl text-white hover:bg-white/10 transition-colors"
@@ -176,34 +154,19 @@ const Navbar = () => {
                 </Link>
               ))}
 
-              {/* HUD Feedback — mobile */}
-              <div className="mt-3 pt-4 border-t border-white/5 space-y-3">
-                <div className="flex items-center justify-between px-6">
-                  <div className="flex items-center gap-2">
-                    {soundEnabled ? <Volume2 size={16} className="text-indigo-400" /> : <VolumeX size={16} className="text-zinc-600" />}
-                    <span className="text-[9px] font-black text-white/30 uppercase tracking-[0.25em]">HUD_SOUND</span>
-                  </div>
-                  <button
-                    onClick={toggleSound}
-                    className={`px-4 py-2 rounded-xl border text-[9px] font-black uppercase tracking-widest transition-all ${soundEnabled ? "bg-indigo-500/10 border-indigo-500/30 text-indigo-400" : "bg-white/5 border-white/10 text-zinc-500"}`}
-                    aria-label={soundEnabled ? "Disable UI sound" : "Enable UI sound"}
-                  >
-                    {soundEnabled ? "ON" : "OFF"}
-                  </button>
+              {/* HUD Audio — mobile */}
+              <div className="mt-3 pt-4 border-t border-white/5 flex items-center justify-between px-6">
+                <div className="flex items-center gap-2">
+                  {soundEnabled ? <Volume2 size={16} className="text-indigo-400" /> : <VolumeX size={16} className="text-zinc-600" />}
+                  <span className="text-[9px] font-black text-white/30 uppercase tracking-[0.25em]">HUD_AUDIO</span>
                 </div>
-                <div className="flex items-center justify-between px-6">
-                  <div className="flex items-center gap-2">
-                    <Vibrate size={16} className={vibrationEnabled ? "text-emerald-400" : "text-zinc-600"} />
-                    <span className="text-[9px] font-black text-white/30 uppercase tracking-[0.25em]">HUD_VIBRATE</span>
-                  </div>
-                  <button
-                    onClick={toggleVibration}
-                    className={`px-4 py-2 rounded-xl border text-[9px] font-black uppercase tracking-widest transition-all ${vibrationEnabled ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400" : "bg-white/5 border-white/10 text-zinc-500"}`}
-                    aria-label={vibrationEnabled ? "Disable HUD vibration" : "Enable HUD vibration"}
-                  >
-                    {vibrationEnabled ? "ON" : "OFF"}
-                  </button>
-                </div>
+                <button
+                  onClick={toggleSound}
+                  className={`px-4 py-2 rounded-xl border text-[9px] font-black uppercase tracking-widest transition-all ${soundEnabled ? "bg-indigo-500/10 border-indigo-500/30 text-indigo-400" : "bg-white/5 border-white/10 text-zinc-500"}`}
+                  aria-label={soundEnabled ? "Disable UI sound" : "Enable UI sound"}
+                >
+                  {soundEnabled ? "ON" : "OFF"}
+                </button>
               </div>
             </div>
           </motion.div>
