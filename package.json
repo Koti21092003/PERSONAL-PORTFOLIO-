@@ -8,5 +8,9 @@
     "dev:backend": "npm run dev --prefix backend",
     "dev": "npm run dev:frontend",
     "build": "npm run build --prefix frontend"
+  },
+  "dependencies": {
+    "framer-motion": "^15.0.2",
+    "motion": "^15.0.2"
   }
 }
