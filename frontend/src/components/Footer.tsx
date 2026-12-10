@@ -137,7 +137,7 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* Decorative Blur — Home-style indigo + purple orbs */}
+      {/* Decorative ambient glows — Home-style indigo + purple orbs */}
       <div className="absolute top-[10%] left-[-10%] w-[300px] h-[300px] bg-indigo-600/10 blur-[100px] rounded-full" />
       <div className="absolute bottom-[-15%] right-[-10%] w-[350px] h-[350px] bg-purple-600/10 blur-[120px] rounded-full" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent" />
