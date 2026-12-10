@@ -41,6 +41,16 @@ describe("Navigation components", () => {
     localStorage.setItem("portfolio_sound_enabled", "false");
   });
 
+  it("HUD vibration toggle is available on mobile controls", () => {
+    localStorage.setItem("portfolio_hud_vibration", "false");
+    withRouter(<Navbar />);
+    const toggles = screen.getAllByRole("button", { name: "Enable HUD vibration" });
+    expect(toggles.length).toBeGreaterThan(0);
+    fireEvent.click(toggles[0]);
+    expect(localStorage.getItem("portfolio_hud_vibration")).toBe("true");
+    localStorage.setItem("portfolio_hud_vibration", "false");
+  });
+
   it("Footer renders navigation links including Resume", () => {
     withRouter(<Footer />);
     expect(screen.getByText("Navigation")).toBeInTheDocument();

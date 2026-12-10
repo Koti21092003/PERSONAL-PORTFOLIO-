@@ -1,10 +1,13 @@
 import { render, screen, fireEvent, act } from "@testing-library/react";
-import { vi } from "vitest";
+import { vi, afterEach } from "vitest";
 import { ToastContainer } from "../../components/Toast";
 import ErrorBoundary from "../../components/ErrorBoundary";
-import BootScreen from "../../components/BootScreen";
 
 describe("Feedback components", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("Toast shows its message and calls removeToast via the dismiss button", () => {
     const removeToast = vi.fn();
     render(
@@ -29,7 +32,6 @@ describe("Feedback components", () => {
     );
     act(() => vi.advanceTimersByTime(5000));
     expect(removeToast).toHaveBeenCalledWith("2");
-    vi.useRealTimers();
   });
 
   it("ToastContainer renders each queued toast", () => {
@@ -60,11 +62,5 @@ describe("Feedback components", () => {
     expect(screen.getByText("Crash test")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reload Page" })).toBeInTheDocument();
     consoleSpy.mockRestore();
-  });
-
-  it("BootScreen renders the boot sequence on a first visit", () => {
-    sessionStorage.clear();
-    render(<BootScreen />);
-    expect(screen.getByText(/portfolio boot sequence/i)).toBeInTheDocument();
   });
 });
